@@ -229,11 +229,10 @@ test("focusing the prompt does not draw a rectangular outline", async ({ page })
   const input = page.locator(".prompt-input");
   await input.focus();
 
-  const outline = await input.evaluate((element) => {
-    const style = getComputedStyle(element);
-    return { style: style.outlineStyle, width: style.outlineWidth };
-  });
-  expect(outline).toEqual({ style: "none", width: "0px" });
+  // An outline whose style is "none" is never painted. Its computed width is not checked:
+  // newer Chromium reports the specified width (e.g. 3px) instead of forcing 0px.
+  const outlineStyle = await input.evaluate((element) => getComputedStyle(element).outlineStyle);
+  expect(outlineStyle).toBe("none");
 });
 
 test("delete history stays visible and is enabled only while a conversation exists", async ({ page }) => {
