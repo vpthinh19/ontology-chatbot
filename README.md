@@ -646,10 +646,13 @@ Thao tác thêm và sửa đi qua bốn bước:
 
 | Thứ hạng của mục chứa đáp án | Hạng 1 | Hạng 2 | Hạng 3 | Hạng 4 | Hạng 5 |
 |---|---:|---:|---:|---:|---:|
-| Số câu | 43 | 3 | 2 | 0 | 1 |
+| Số câu | 42 | 4 | 1 | 0 | 2 |
 
-- Câu ở hạng 5 hỏi nơi tải đơn xin bảo lưu học phần: bốn mục đầu đều là mục về thủ tục nghỉ học tạm
-  thời vì chia sẻ nhiều từ với nhóm từ khoá.
+- Hai câu ở hạng 5:
+  - nơi tải đơn xin bảo lưu học phần: bốn mục đầu đều là mục về thủ tục nghỉ học tạm thời vì chia sẻ
+    nhiều từ với nhóm từ khoá;
+  - chuẩn tiếng Anh đầu ra của ngành Quản trị khách sạn chương trình đặc biệt: bốn mục đầu là ngành và
+    các chương trình đào tạo Quản trị khách sạn, vì tên ngành có trong cả ba từ khoá.
 - Từ khoá cố định nên kết quả không cho biết chatbot tự viết từ khoá tốt đến đâu; mục 8.2 đo phần đó.
 
 ### 8.2 Bộ kiểm toàn hệ thống
@@ -794,7 +797,7 @@ trình duyệt.
 
 | Câu hỏi nghiên cứu | Kết quả |
 |---|---|
-| RQ1 - tìm kiếm | mục chứa đáp án nằm trong 5 mục ở 49/49 câu, đứng đầu ở 43/49 câu |
+| RQ1 - tìm kiếm | mục chứa đáp án nằm trong 5 mục ở 49/49 câu, đứng đầu ở 42/49 câu |
 | RQ2 - toàn hệ thống | 70 câu × 3 lượt: tỷ lệ đạt 83,3%, tỷ lệ đủ thông tin 60,5%; không câu trả lời nào Sai hoặc Bịa; khi ontology có đáp án, lỗi chủ yếu do không tìm ra mục chứa đáp án; trung vị 2,1 giây mỗi lượt |
 | RQ3 - nguồn và cập nhật | toàn bộ dữ liệu khớp lược đồ và quy tắc trích dẫn; mọi thao tác ghi đi qua xác thực theo lược đồ |
 
