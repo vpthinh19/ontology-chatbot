@@ -1,0 +1,44 @@
+[package]
+name = "server"
+description = "Dịch vụ HTTP của chatbot học vụ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ontchatbot"
+path = "src/main.rs"
+
+[dependencies]
+arc-swap.workspace = true
+assistant.workspace = true
+async-trait.workspace = true
+aws-lc-rs.workspace = true
+axum.workspace = true
+base64.workspace = true
+chrono.workspace = true
+clap.workspace = true
+futures.workspace = true
+ontology.workspace = true
+rand.workspace = true
+reqwest = { workspace = true, features = ["query"] }
+search.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tokio-util.workspace = true
+tower-http.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+webpki-root-certs.workspace = true
+
+[dev-dependencies]
+aws-lc-rs = { workspace = true, features = ["ring-io"] }
+tempfile.workspace = true
+tower.workspace = true
+
+[lints]
+workspace = true

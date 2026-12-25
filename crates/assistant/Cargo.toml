@@ -1,0 +1,27 @@
+[package]
+name = "assistant"
+description = "Trợ lý học vụ: vòng agent, lời nhắc, công cụ tra cứu và mô hình ngôn ngữ"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+async-stream.workspace = true
+chrono.workspace = true
+futures.workspace = true
+ontology.workspace = true
+rand.workspace = true
+reqwest.workspace = true
+search.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+axum.workspace = true
+
+[lints]
+workspace = true
