@@ -605,3 +605,33 @@ test("the chat keeps the session the server issued and starts a new one after cl
 
   expect(sent).toEqual([null, "20260919T100001-abcdef", null]);
 });
+
+test("the page follows the system theme until the visitor picks one", async ({ page }) => {
+  await quietServer(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("http://127.0.0.1:4173");
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = "rgb(255, 255, 255)";
+  const dark = "rgb(33, 33, 33)";
+  expect(await background()).toBe(dark);
+  await page.emulateMedia({ colorScheme: "light" });
+  expect(await background()).toBe(light);
+  await expect(page.locator("#moon-icon")).toBeVisible();
+
+  await page.locator("#theme-toggle-btn").click();
+  expect(await background()).toBe(dark);
+  await expect(page.locator("#sun-icon")).toBeVisible();
+  await page.goto("http://127.0.0.1:4173/admin");
+  expect(await background()).toBe(dark);
+});
+
+test("both pages load without asking any other site", async ({ page }) => {
+  await quietServer(page);
+  const outside = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).origin !== "http://127.0.0.1:4173") outside.push(request.url());
+  });
+  await page.goto("http://127.0.0.1:4173");
+  await page.goto("http://127.0.0.1:4173/admin");
+  expect(outside).toEqual([]);
+});

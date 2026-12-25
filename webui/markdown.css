@@ -1,0 +1,16 @@
+/* Câu trả lời do markdown.js dựng, dùng chung cho hai trang. */
+.markdown > :first-child { margin-top: 0; }
+.markdown > :last-child { margin-bottom: 0; }
+.markdown :is(p, ul, ol, blockquote, pre, table) { margin: 0 0 0.9rem; }
+.markdown :is(ul, ol) { padding-left: 1.5rem; }
+.markdown li + li { margin-top: 0.3rem; }
+.markdown li > :is(ul, ol) { margin: 0.3rem 0 0; }
+.markdown :is(h1, h2, h3, h4, h5, h6) { margin: 1.4rem 0 0.5rem; font-size: 1.1rem; font-weight: 600; }
+.markdown hr { margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border); }
+.markdown blockquote { padding-left: 1rem; border-left: 3px solid var(--border); color: var(--muted); }
+.markdown code { padding: 0.1rem 0.35rem; border-radius: 0.35rem; background: var(--raised); font-size: 0.9em; }
+.markdown pre { overflow-x: auto; padding: 0.9rem 1rem; border-radius: 0.75rem; background: var(--raised); }
+.markdown pre code { padding: 0; background: none; }
+.markdown table { display: block; overflow-x: auto; border-collapse: collapse; }
+.markdown :is(th, td) { padding: 0.5rem 1.5rem 0.5rem 0; border-bottom: 1px solid var(--border); text-align: left; }
+.markdown a { color: var(--link); text-underline-offset: 0.18em; }

@@ -1,5 +1,9 @@
-// Giao diện sáng/tối, dùng chung cho hai trang. Lựa chọn lưu trong localStorage khi trình duyệt cho phép.
+// Giao diện sáng/tối, dùng chung cho hai trang. Chưa chọn thì theo máy (base.css); lựa chọn lưu trong
+// localStorage khi trình duyệt cho phép.
 const KEY = "themeColor";
+const VALUES = { light: "light_mode", dark: "dark_mode" };
+const root = document.documentElement;
+const systemLight = window.matchMedia("(prefers-color-scheme: light)");
 
 const saved = () => {
   try {
@@ -9,15 +13,22 @@ const saved = () => {
   }
 };
 
-export const applySavedTheme = () => document.body.classList.toggle("light-theme", saved() === "light_mode");
+export const isLight = () => (root.dataset.theme ? root.dataset.theme === "light" : systemLight.matches);
 
-// Đổi giao diện; trả ``true`` khi đang ở nền sáng.
+export const applySavedTheme = () => {
+  const theme = Object.keys(VALUES).find((name) => VALUES[name] === saved());
+  if (theme) root.dataset.theme = theme;
+};
+
 export const toggleTheme = () => {
-  const light = document.body.classList.toggle("light-theme");
+  const theme = isLight() ? "dark" : "light";
+  root.dataset.theme = theme;
   try {
-    localStorage.setItem(KEY, light ? "light_mode" : "dark_mode");
+    localStorage.setItem(KEY, VALUES[theme]);
   } catch {
     // Không lưu được thì chỉ đổi cho lần mở trang này.
   }
-  return light;
 };
+
+// Máy đổi sáng/tối trong lúc trang đang mở.
+export const onSystemThemeChange = (listener) => systemLight.addEventListener("change", listener);

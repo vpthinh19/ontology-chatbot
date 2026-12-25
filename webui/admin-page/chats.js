@@ -167,8 +167,8 @@ const turnView = (session, record, index) => {
       : null,
     element("p", { class: "said", text: record.question }),
     record.answer
-      ? Object.assign(element("div", { class: "said answer" }), { innerHTML: renderMarkdown(record.answer) })
-      : element("p", { class: "said", text: "(không có câu trả lời)" }),
+      ? Object.assign(element("div", { class: "said answer markdown" }), { innerHTML: renderMarkdown(record.answer) })
+      : element("p", { class: "said answer", text: "(không có câu trả lời)" }),
     record.error ? element("p", { class: "field-error", text: `Lỗi: ${record.error}` }) : null,
     element("details", {}, [
       element("summary", { text: `Các lần tra cứu (${lookups.length})` }),
