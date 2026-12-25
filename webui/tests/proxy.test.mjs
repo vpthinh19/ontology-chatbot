@@ -239,6 +239,27 @@ test("admin proxy carries the admin session cookie both ways; chat forwards it t
   }
 });
 
+test("proxy sends the address Vercel saw, not one the browser claims", async () => {
+  let seen;
+  const upstream = await listen((request, response) => {
+    seen = request.headers["x-client-ip"];
+    response.end("{}");
+  });
+  process.env.CLOUD_RUN_SERVICE_URL = upstream.baseUrl;
+  process.env.BACKEND_API_TOKEN = "server-secret";
+
+  try {
+    const send = (headers) =>
+      chatPost(new Request("https://frontend.example/api/chat", { method: "POST", headers, body: "{}" }));
+    await send({ "X-Client-IP": "1.1.1.1", "X-Real-IP": "203.0.113.7" });
+    assert.equal(seen, "203.0.113.7");
+    await send({ "X-Client-IP": "1.1.1.1" });
+    assert.equal(seen, undefined);
+  } finally {
+    await upstream.close();
+  }
+});
+
 test("admin proxy refuses a route that could leave /admin", async () => {
   const response = await adminGet(new Request("https://frontend.example/api/admin?path=../chat"));
 

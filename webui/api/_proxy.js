@@ -37,6 +37,10 @@ export const proxyToBackend = async (
     if (value) headers.set(name, value);
   }
 
+  // Vercel tự ghi header này nên người dùng không giả được; máy chủ dùng nó để giới hạn nhịp.
+  const ip = request.headers.get("x-real-ip");
+  if (ip) headers.set("x-client-ip", ip);
+
   let upstream;
   try {
     upstream = await fetchImpl(upstreamUrl, {
