@@ -20,23 +20,21 @@ pub struct Config {
     pub events: EventConfig,
 }
 
+const GEMINI_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta/openai/";
+
 #[derive(Clone, Debug, Args)]
 pub struct LlmConfig {
     /// Mô hình chính.
-    #[arg(long = "llm", env = "ONTCHATBOT_LLM_MODEL", default_value = "lightning-ai/gemma-4-31B-it")]
+    #[arg(long = "llm", env = "ONTCHATBOT_LLM_MODEL", default_value = "gemini-3.5-flash-lite")]
     pub model: String,
-    #[arg(long, env = "ONTCHATBOT_LLM_BASE_URL", default_value = "https://lightning.ai/api/v1/")]
+    /// Điểm cuối tương thích OpenAI; mặc định là Google AI Studio.
+    #[arg(long, env = "ONTCHATBOT_LLM_BASE_URL", default_value = GEMINI_BASE_URL)]
     pub base_url: String,
     #[arg(long, env = "ONTCHATBOT_LLM_API_KEY", default_value = "", hide_env_values = true)]
     pub api_key: Secret,
     /// Mô hình dự phòng cùng nhà cung cấp, ngăn bằng dấu phẩy.
     #[arg(long, env = "ONTCHATBOT_LLM_FALLBACK_MODELS", default_value = "", value_delimiter = ',')]
     pub fallback_models: Vec<String>,
-    /// Có khoá thì Google AI Studio là nấc dự phòng cuối.
-    #[arg(long, env = "ONTCHATBOT_LLM_API_KEY_GEMINI", default_value = "", hide_env_values = true)]
-    pub gemini_api_key: Secret,
-    #[arg(long, env = "ONTCHATBOT_LLM_MODEL_GEMINI", default_value = "gemini-3.5-flash-lite")]
-    pub gemini_model: String,
 }
 
 #[derive(Clone, Debug, Args)]

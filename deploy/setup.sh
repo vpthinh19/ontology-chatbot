@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bổ sung Pub/Sub và quyền triển khai cho dịch vụ Cloud Run đang chạy. Chạy lại không tạo trùng.
-# Dịch vụ, bucket, bốn secret và tài khoản chạy phải có sẵn.
+# Dịch vụ, bucket, các secret và tài khoản chạy phải có sẵn.
 #
 #   GCP_PROJECT_ID=… GCP_REGION=… CLOUD_RUN_SERVICE=… ONTOLOGY_GCS_URI=gs://… GITHUB_REPO=chủ/kho \
 #     deploy/setup.sh [--apply]

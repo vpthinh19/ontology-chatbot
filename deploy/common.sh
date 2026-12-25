@@ -10,10 +10,9 @@ PUSH_ACCOUNT="ontology-chatbot-push@$GCP_PROJECT_ID.iam.gserviceaccount.com"
 DEPLOY_ACCOUNT="ontology-chatbot-deploy@$GCP_PROJECT_ID.iam.gserviceaccount.com"
 TOPIC="projects/$GCP_PROJECT_ID/topics/ontology-chatbot-events"
 
-# Biến môi trường của dịch vụ → tên secret. Tổng cộng bốn secret, mỗi secret một phiên bản.
+# Biến môi trường của dịch vụ → tên secret. Mỗi secret giữ một phiên bản.
 declare -A SECRETS=(
-  [ONTCHATBOT_LLM_API_KEY]=ontology-chatbot-llm-api-key
-  [ONTCHATBOT_LLM_API_KEY_GEMINI]=ontology-chatbot-gemini-key
+  [ONTCHATBOT_LLM_API_KEY]=ontology-chatbot-gemini-key
   [ONTCHATBOT_BACKEND_TOKEN]=ontology-chatbot-backend-token
   [ONTCHATBOT_ADMIN_TOKEN]=ontology-chatbot-admin-token
 )

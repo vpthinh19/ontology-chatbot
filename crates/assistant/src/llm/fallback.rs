@@ -105,8 +105,8 @@ impl ChatModel for Fallback {
     }
 }
 
-/// Kể lại kết quả tra cứu thành tin nhắn thường: lời gọi công cụ mang chữ ký của nơi sinh ra
-/// nó, nhà cung cấp khác sẽ từ chối.
+/// Kể lại kết quả tra cứu thành tin nhắn thường: lời gọi công cụ mang chữ ký của mô hình sinh
+/// ra nó, mô hình khác có thể từ chối.
 fn retell_lookups(messages: &[Message]) -> Vec<Message> {
     let retell = |message: &Message| match message {
         Message::Assistant { content, tool_calls } if !tool_calls.is_empty() => {

@@ -9,7 +9,7 @@ use axum::routing::post;
 use serde_json::json;
 
 use super::*;
-use crate::llm::{Endpoint, Provider, ToolCall};
+use crate::llm::{Endpoint, ToolCall};
 
 type Requests = Arc<Mutex<Vec<Value>>>;
 
@@ -42,8 +42,8 @@ async fn server(replies: Vec<(u16, String, u64)>) -> (String, Requests) {
     (url, requests)
 }
 
-fn client(url: &str, provider: Provider) -> ChatClient {
-    let endpoint = Endpoint { provider, base_url: url.into(), api_key: "key".into(), model: url.into() };
+fn client(url: &str) -> ChatClient {
+    let endpoint = Endpoint { base_url: url.into(), api_key: "key".into(), model: url.into() };
     ChatClient::new(endpoint, reqwest::Client::builder()).unwrap()
 }
 
@@ -59,7 +59,7 @@ fn question() -> Vec<Message> {
 #[tokio::test]
 async fn a_transient_failure_is_retried_before_any_word_is_shown() {
     let (url, requests) = server(vec![(503, String::new(), 0), (200, answer("xong"), 0)]).await;
-    assert_eq!(ask(&client(&url, Provider::Lightning), &question()).await.unwrap(), "xong");
+    assert_eq!(ask(&client(&url), &question()).await.unwrap(), "xong");
     let requests = requests.lock().unwrap();
     assert_eq!(requests.len(), 2);
     assert_eq!(
@@ -75,7 +75,7 @@ async fn a_transient_failure_is_retried_before_any_word_is_shown() {
 #[tokio::test]
 async fn an_overload_that_never_lifts_ends_as_busy() {
     let (url, requests) = server(vec![(429, String::new(), 0)]).await;
-    let error = ask(&client(&url, Provider::Lightning), &question()).await.unwrap_err();
+    let error = ask(&client(&url), &question()).await.unwrap_err();
     assert!(matches!(error, LlmError::Busy { .. }));
     assert_eq!(requests.lock().unwrap().len(), 4);
 }
@@ -83,7 +83,7 @@ async fn an_overload_that_never_lifts_ends_as_busy() {
 #[tokio::test]
 async fn a_rejected_key_is_not_retried() {
     let (url, requests) = server(vec![(401, "khoá sai".into(), 0)]).await;
-    let error = ask(&client(&url, Provider::Lightning), &question()).await.unwrap_err();
+    let error = ask(&client(&url), &question()).await.unwrap_err();
     assert!(matches!(error, LlmError::Status { status: 401, .. }));
     assert_eq!(requests.lock().unwrap().len(), 1);
 }
@@ -92,7 +92,7 @@ async fn a_rejected_key_is_not_retried() {
 async fn a_slow_or_broken_endpoint_hands_over_and_is_skipped_next_turn() {
     let (slow, slow_requests) = server(vec![(200, answer("muộn"), 400)]).await;
     let (spare, _) = server(vec![(200, answer("xong"), 0)]).await;
-    let clients = vec![client(&slow, Provider::Lightning), client(&spare, Provider::Lightning)];
+    let clients = vec![client(&slow), client(&spare)];
     let chain = Fallback::new(clients).with_first_chunk(Duration::from_millis(60));
     assert_eq!(ask(&chain, &question()).await.unwrap(), "xong");
     assert_eq!(ask(&chain, &question()).await.unwrap(), "xong");
@@ -103,7 +103,7 @@ async fn a_slow_or_broken_endpoint_hands_over_and_is_skipped_next_turn() {
 async fn the_last_endpoint_is_given_all_the_time_it_needs() {
     let (broken, _) = server(vec![(500, String::new(), 0)]).await;
     let (slow, _) = server(vec![(200, answer("muộn nhưng có"), 200)]).await;
-    let clients = vec![client(&broken, Provider::Lightning), client(&slow, Provider::Lightning)];
+    let clients = vec![client(&broken), client(&slow)];
     let chain = Fallback::new(clients).with_first_chunk(Duration::from_millis(40));
     assert_eq!(ask(&chain, &question()).await.unwrap(), "muộn nhưng có");
 }
@@ -113,23 +113,22 @@ async fn an_endpoint_that_broke_after_speaking_is_not_replaced() {
     let half = answer("nửa câu").replace("data: [DONE]\n\n", "");
     let (broken, _) = server(vec![(200, half, 0)]).await;
     let (spare, spare_requests) = server(vec![(200, answer("xong"), 0)]).await;
-    let chain = Fallback::new(vec![client(&broken, Provider::Lightning), client(&spare, Provider::Lightning)]);
+    let chain = Fallback::new(vec![client(&broken), client(&spare)]);
     assert!(matches!(ask(&chain, &question()).await, Err(LlmError::Truncated)));
     assert!(spare_requests.lock().unwrap().is_empty());
 }
 
 #[tokio::test]
-async fn the_spare_provider_reads_lookups_as_words_and_gets_its_own_instructions() {
+async fn the_spare_model_reads_lookups_as_words() {
     let (broken, _) = server(vec![(500, String::new(), 0)]).await;
-    let (gemini, requests) = server(vec![(200, answer("xong"), 0)]).await;
-    let chain = Fallback::new(vec![client(&broken, Provider::Lightning), client(&gemini, Provider::Gemini)]);
+    let (spare, requests) = server(vec![(200, answer("xong"), 0)]).await;
+    let chain = Fallback::new(vec![client(&broken), client(&spare)]);
     let mut messages = question();
     messages.push(Message::Assistant { content: None, tool_calls: vec![ToolCall::default()] });
     messages.push(Message::Tool { tool_call_id: "c".into(), content: "nộp qua VNPAY".into() });
     ask(&chain, &messages).await.unwrap();
 
     let sent = requests.lock().unwrap()[0]["messages"].clone();
-    assert!(sent[0]["content"].as_str().unwrap().starts_with("lời nhắc\n\nMỗi nguồn chỉ nhắc MỘT lần"));
     assert_eq!(sent[2], json!({"role": "user", "content": "Kết quả tra cứu:\nnộp qua VNPAY"}));
     assert_eq!(sent.as_array().unwrap().len(), 3);
 }
