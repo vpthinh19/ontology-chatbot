@@ -1,0 +1,1 @@
+Mỗi nguồn chỉ nhắc MỘT lần: gom phần trích dẫn thành danh sách ở cuối câu trả lời, không chèn vào giữa các ý. Giữ nguyên toạ độ (điều, khoản, phương thức, bước, ngày truy cập) và đường dẫn mà công cụ đưa; không rút gọn trích dẫn thành mỗi tên văn bản. Mỗi mục trong danh sách là một liên kết markdown lấy chính trích dẫn làm chữ.

@@ -88,7 +88,8 @@ văn bản chính thức → ontology gắn nguồn từng câu → công cụ t
 ### 2.3 Triển khai
 
 - Giao diện: trang web tĩnh.
-- API server, agent, công cụ tra cứu, search engine, trang quản trị: cùng một dịch vụ Python.
+- API server, agent, công cụ tra cứu, search engine, trang quản trị: cùng một dịch vụ Rust, một tệp thực thi khoảng 9 MB
+  chạy trên Google Cloud Run (mã nguồn ở mục 12.1).
 - LLM: máy chủ bên ngoài, gọi qua giao thức *chat completions* tương thích OpenAI.
 
 ## 3. Luồng xử lý một lượt hỏi
@@ -124,7 +125,12 @@ Ví dụ với câu hỏi **"em muốn xin nghỉ học"**. Số bước khớp 
 |---|---|
 | Số bước gọi LLM | tối đa 4 |
 | Thời gian | tối đa 45 giây |
-| Số lượt chạy đồng thời | mặc định 16, hàng đợi 64 |
+| Số lượt chạy đồng thời | mặc định 4, hàng đợi 8, chờ tối đa 15 giây |
+| Độ dài | câu hỏi tối đa 4.000 ký tự; lịch sử tối đa 20 tin và 40.000 ký tự |
+| Nhịp hỏi | mỗi phiên 10 câu mỗi phút, mỗi địa chỉ IP 60 câu mỗi phút (rộng vì cả trường có thể đi chung một IP) |
+| Ngân sách | 5.000 lượt mỗi ngày trên mỗi bản dịch vụ đang chạy |
+
+Các bộ đếm nằm trong bộ nhớ của từng bản dịch vụ, nên là lớp chặn dội câu hỏi, không phải hạn mức chính xác.
 
 ### 3.3 Các trường hợp từ chối
 
@@ -507,9 +513,10 @@ IDF(t)     = ln(1 + (N − n(t) + 0,5) / (n(t) + 0,5))
 | `f(t, d)` | 1 nếu dòng chứa token `t`, 0 nếu không |
 | `N`, `n(t)` | số dòng của chỉ mục; số dòng chứa token `t` |
 | `\|d\|`, `avgdl` | số token của dòng; số token trung bình của các dòng |
-| `k1 = 1,5`, `b = 0,75` | tham số mặc định của thư viện `bm25s` |
+| `k1 = 1,5`, `b = 0,75` | tham số mặc định thông dụng của BM25 |
 
-Với mỗi từ khoá, chỉ giữ tối đa 20 dòng điểm cao nhất.
+Với mỗi từ khoá, giữ 20 dòng điểm cao nhất, cùng mọi dòng đồng điểm với dòng thứ 20; nhờ vậy kết
+quả không phụ thuộc cách máy phân định các dòng đồng điểm.
 
 ### 6.5 Cộng điểm dòng thành điểm mục
 
@@ -577,11 +584,13 @@ Với mỗi mục được chọn:
 
 | Thao tác | Thời gian |
 |---|---|
-| Nạp tệp TriG và dựng chỉ mục | khoảng 45 ms |
-| Một lần tìm, kể cả đọc hồ sơ 5 mục | trung vị 0,55 ms · p95 0,85 ms |
+| Nạp tệp TriG và dựng chỉ mục | khoảng 18 ms |
+| Một lần tìm, kể cả đọc hồ sơ 5 mục | trung vị 0,11 ms · p95 0,23 ms |
+| Khởi động dịch vụ tới khi trả lời yêu cầu đầu tiên | khoảng 24 ms, bộ nhớ 15 MB |
 
 - `p95`: ngưỡng mà 95% lần chạy không vượt quá.
-- Đo trên một máy tính cá nhân, với các từ khoá của bộ kiểm tìm kiếm (mục 8.1).
+- Đo trên một nhân của máy tính cá nhân, với các từ khoá của bộ kiểm tìm kiếm (mục 8.1); chạy lại
+  bằng `cargo run --release -p search --example cost`.
 - Chỉ mục dựng lại trong bộ nhớ mỗi khi ontology thay đổi; không có tệp chỉ mục cần đồng bộ.
 
 ## 7. Cập nhật dữ liệu
@@ -624,7 +633,7 @@ Thao tác thêm và sửa đi qua bốn bước:
 ### 7.3 Sau khi ghi
 
 - Lượt hỏi kế tiếp dùng dữ liệu mới, không huấn luyện lại gì.
-- Một lần lưu mất khoảng nửa giây.
+- Một lần lưu mất khoảng 30 ms khi kho nằm trên đĩa; trên Google Cloud cộng thêm thời gian gọi kho.
 
 ## 8. Đánh giá
 
@@ -831,19 +840,17 @@ Kết quả **không** chứng minh hệ thống:
 | Có nguồn chưa đủ | LLM vẫn có thể ghép hai dữ kiện đúng thành một quan hệ mà dữ liệu không nói |
 | Biên soạn dữ liệu | đối chiếu thủ công, chưa có hai người rà độc lập; trang web có thể đổi sau khi thu thập; một số thông báo có hạn theo học kỳ |
 | Đánh giá | 70 câu soạn từ văn bản, chưa phải câu hỏi thực tế của sinh viên; việc chấm tự động chỉ được kiểm tra lại trên 25 câu trả lời, phần lớn là câu dễ phân định; nhóm dữ liệu của từng câu được xác định thủ công |
-| Trang quản trị | bản triển khai ghi vào tệp trong container nên thay đổi mất khi dịch vụ khởi động lại; một khoá quản trị chung, không phân quyền, không lưu lịch sử sửa; mỗi lần ghi kiểm lại toàn bộ đồ thị nên chậm dần khi dữ liệu lớn lên |
+| Trang quản trị | một khoá quản trị chung, không phân quyền; nhật ký ghi ai (theo IP) sửa mục nào, lúc nào nhưng chưa có trang xem; chưa xem được khác biệt trước khi lưu |
 | Chưa đối chứng | chưa so với **RAG** (*retrieval-augmented generation*: cắt văn bản gốc thành đoạn, tìm đoạn gần nghĩa rồi đưa cho LLM) hay cách tiếp cận khác trên cùng bộ câu hỏi |
 
 ## 11. Hướng cải tiến
 
 1. Mở rộng dữ liệu cho phủ hết phạm vi ở mục 1.3, rồi đo lại toàn bộ mục 8.
-2. Lưu ontology trên kho bền vững có kiểm tra phiên bản khi ghi, để thay đổi không mất và hai
-   người sửa cùng lúc không ghi đè nhau.
-3. Thêm lịch sử sửa, xem khác biệt trước khi lưu, và phân quyền cho trang quản trị.
-4. Biểu diễn thời gian hiệu lực của văn bản để trả lời đúng theo khoá học.
-5. Xây bộ câu hỏi từ câu hỏi thực tế của sinh viên; chấm lại bởi nhiều người trên mẫu lớn hơn.
-6. So sánh với RAG trên văn bản gốc, cùng bộ câu hỏi.
-7. Gợi ý tên gọi khác cho mục từ các từ khoá đã trượt, và cho phép tìm cụm từ chỉ nằm trong nội dung
+2. Thêm trang xem lịch sử sửa, xem khác biệt trước khi lưu, và phân quyền cho trang quản trị.
+3. Biểu diễn thời gian hiệu lực của văn bản để trả lời đúng theo khoá học.
+4. Xây bộ câu hỏi từ câu hỏi thực tế của sinh viên; chấm lại bởi nhiều người trên mẫu lớn hơn.
+5. So sánh với RAG trên văn bản gốc, cùng bộ câu hỏi.
+6. Gợi ý tên gọi khác cho mục từ các từ khoá đã trượt, và cho phép tìm cụm từ chỉ nằm trong nội dung
    của mục (ví dụ "làm tròn điểm", "thi bù" ở mục 8.2).
 
 ## 12. Tài nguyên và cách chạy thử
@@ -855,26 +862,26 @@ Kết quả **không** chứng minh hệ thống:
 | [`resources/ontology/ontology.trig`](resources/ontology/ontology.trig) | ontology mà dịch vụ đọc |
 | [`resources/ontology/shapes.ttl`](resources/ontology/shapes.ttl) | lược đồ SHACL |
 | [`references/`](references/) | bản chép các văn bản gốc dùng để đối chiếu |
-| [`src/ontchatbot/search/`](src/ontchatbot/search/) | search engine |
-| [`src/ontchatbot/runtime/`](src/ontchatbot/runtime/) | agent, công cụ tra cứu, API |
-| [`src/ontchatbot/admin/`](src/ontchatbot/admin/) | lược đồ form và thao tác ghi |
+| [`crates/ontology/`](crates/ontology/) | đồ thị, TriG, lược đồ SHACL, các phép sửa |
+| [`crates/search/`](crates/search/) | search engine |
+| [`crates/assistant/`](crates/assistant/) | vòng agent, lời hướng dẫn, công cụ tra cứu, gọi LLM |
+| [`crates/server/`](crates/server/) | dịch vụ HTTP: `http/`, `guard/` (giới hạn), `storage/` (kho), `events/` (Pub/Sub) |
+| [`deploy/`](deploy/) | dựng hạ tầng, triển khai, dọn secret trên Google Cloud |
+| [`src/ontchatbot/`](src/ontchatbot/) | bản Python 4.x, giữ tới khi bản Rust chạy ổn định; script chấm ở mục 8 còn dùng |
 | [`webui/`](webui/) | giao diện chat, trang quản trị, proxy |
 | [`resources/end-to-end/`](resources/end-to-end/) | hai bộ kiểm ở mục 8: câu hỏi, script chạy, script chấm, kết quả từng câu |
 | [`docs/diagrams/`](docs/diagrams/) | mã nguồn SVG của các sơ đồ |
 
 ### 12.2 Chạy thử trên máy
 
-Cần Python 3.12 với [uv](https://docs.astral.sh/uv/) và Node.js cho giao diện.
+Cần [Rust](https://rustup.rs/) và Node.js cho giao diện.
 
 ```bash
-uv sync --extra inference --dev
-
-export ONTCHATBOT_LLM_MODEL=…          # tên mô hình trên máy chủ LLM
 export ONTCHATBOT_LLM_API_KEY=…        # khoá của máy chủ LLM
 export ONTCHATBOT_BACKEND_TOKEN=…      # khoá mà giao diện dùng để gọi API
 export ONTCHATBOT_ADMIN_TOKEN=…        # đặt thì mới mở trang quản trị
 
-uv run serve_chatbot                   # API tại http://127.0.0.1:8000
+cargo run --release -- serve           # API tại http://127.0.0.1:8000
 
 cd webui && npm ci
 BACKEND_API_TOKEN=$ONTCHATBOT_BACKEND_TOKEN npm run dev
@@ -884,21 +891,29 @@ BACKEND_API_TOKEN=$ONTCHATBOT_BACKEND_TOKEN npm run dev
 Các lệnh khác:
 
 ```bash
-uv run chat_agent --hoi "em muốn xin nghỉ học"                      # hỏi từ dòng lệnh
-uv run ontology_search search "nghỉ học tạm thời" "bảo lưu kết quả học tập"
-uv run pytest -q                                                    # bộ test Python
-uv run python resources/end-to-end/check_retrieval.py              # bộ kiểm tìm kiếm
-uv run python resources/end-to-end/heldout/run.py --luot 1         # hỏi bộ kiểm toàn hệ thống một lượt (gọi LLM)
+cargo run --release -- ask "em muốn xin nghỉ học"                   # hỏi từ dòng lệnh
+cargo run --release -- search "nghỉ học tạm thời" "bảo lưu kết quả học tập"
+cargo run --release -- serve --help                                 # mọi tuỳ chọn và biến môi trường
+cargo test --workspace                                              # bộ test, gồm bộ kiểm tìm kiếm
+```
+
+Bộ kiểm toàn hệ thống (mục 8.2) đo trên bản Python 4.x, chạy lại bằng `uv sync --extra inference --dev`:
+
+```bash
+uv run python resources/end-to-end/heldout/run.py --luot 1         # hỏi một lượt (gọi LLM)
 uv run python resources/end-to-end/heldout/score.py                # tổng hợp điểm đã chấm
 ```
 
-Biến tuỳ chọn: `ONTCHATBOT_LLM_BASE_URL` (mặc định `https://lightning.ai/api/v1/`),
-`ONTCHATBOT_ONTOLOGY_PATH`, `ONTCHATBOT_SEARCH_TOP_K`, `ONTCHATBOT_SEARCH_WORKERS`,
-`ONTCHATBOT_TURN_SLOTS`, `ONTCHATBOT_TURN_QUEUE`, `ONTCHATBOT_CORS_ORIGINS`. Khi triển khai giao
-diện trên Vercel, proxy đọc `CLOUD_RUN_SERVICE_URL` và `BACKEND_API_TOKEN` để khoá dịch vụ không
-nằm trong trình duyệt.
+### 12.3 Triển khai
 
-### 12.3 Tài liệu tham khảo
+- **Dịch vụ:** mỗi lần đẩy lên `main`, GitHub Actions chạy test, build tệp thực thi rồi đưa thẳng lên
+  Cloud Run, không qua Docker. Bản mới trả lời đúng ở địa chỉ thử thì mới nhận người dùng.
+- **Hạ tầng:** `deploy/setup.sh` dựng một lần và in ra các biến cần đặt ở GitHub.
+- **Secret:** `deploy/secrets.sh` liệt kê, đặt và dọn phiên bản cũ.
+- **Giao diện:** Vercel; proxy đọc `CLOUD_RUN_SERVICE_URL` và `BACKEND_API_TOKEN` để khoá dịch vụ
+  không nằm trong trình duyệt.
+
+### 12.4 Tài liệu tham khảo
 
 - Robertson, S. và Zaragoza, H. (2009). *The Probabilistic Relevance Framework: BM25 and Beyond.*
   Foundations and Trends in Information Retrieval, 3(4), 333–389. - công thức xếp hạng ở mục 6.4.

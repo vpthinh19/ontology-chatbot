@@ -29,3 +29,8 @@ logs/
 /build/
 
 /dev/
+
+# Rust
+/target/
+gha-creds-*.json
+/dist/

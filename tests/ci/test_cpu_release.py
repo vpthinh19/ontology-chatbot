@@ -42,10 +42,3 @@ def test_image_verifier_checks_the_search_runtime() -> None:
     assert "/app/resources/ontology/ontology.trig" in text
     for marker in ("command -v uv", "TriGFileSource", "engine.search"):
         assert marker in text
-
-
-def test_release_workflow_measures_and_verifies_the_image() -> None:
-    text = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    assert "verify-cpu-runtime.sh" in text
-    assert "docker image inspect --format '{{.Size}}'" in text
-    assert "docker history --no-trunc" in text

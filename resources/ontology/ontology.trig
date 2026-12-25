@@ -3440,7 +3440,7 @@
 :soKhoan rdfs:label "số khoản"@vi .
 :soNam rdfs:label "số năm"@vi .
 :soPhuLuc rdfs:label "số phụ lục"@vi .
-:soTien rdfs:label "mức lệ phí"@vi , "số tiền"@vi .
+:soTien rdfs:label "số tiền"@vi .
 :soTinChi rdfs:label "số tín chỉ"@vi .
 :soTinChiToiDa rdfs:label "số tín chỉ tối đa"@vi .
 :soTinChiToiThieu rdfs:label "số tín chỉ tối thiểu"@vi .

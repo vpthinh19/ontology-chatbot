@@ -1,0 +1,14 @@
+@prefix : <http://www.ntu.edu.vn/ontology/academic#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+# Cấu trúc ontology.trig khai báo bằng SHACL. Mỗi loại thông tin là một NodeShape: các
+# ô nó có (sh:property), ô bắt buộc (sh:minCount 1), ô chỉ một giá trị (sh:maxCount 1),
+# ô là chữ (sh:datatype), ô trỏ tới loại khác (sh:class) hay chọn trong danh sách cố
+# định (sh:in). sh:closed cấm ô chưa khai báo. :batBuocNguon true nghĩa là câu của ô đó
+# phải nằm trong một túi trích dẫn; false là được phép không nguồn (ô loại do ta tự đặt,
+# cặp ghép mẫu đơn). Ô danh tính (nhãn, tên gọi khác) và tầng nguồn luôn nằm ngoài túi.
+
