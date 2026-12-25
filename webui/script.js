@@ -2,10 +2,8 @@
 import { mountAccount } from "./account.js";
 import { renderMarkdown } from "./markdown.js";
 import { apiUrl, isRejectedKey, REJECTED_KEY_TEXT, warmUp } from "./backend.js";
-import { applySavedTheme, toggleTheme } from "./theme.js";
+import { applySavedTheme, isLight, onSystemThemeChange, toggleTheme } from "./theme.js";
 
-// Tên biểu tượng Material Symbols; mọi tên phải có trong icon_names của index.html.
-const ICON = { light: "light_mode", dark: "dark_mode", avatar: "school" };
 const MAX_HISTORY_MESSAGES = 20;
 // Chỗ chữ đang chờ được nhả hết trong chừng này, nên chữ hiện đều tay thay vì nhảy theo cụm.
 // Đo trên trang thật (Việt Nam qua Vercel tới Cloud Run): đường truyền gom các cụm nhỏ của mô hình
@@ -14,6 +12,8 @@ const SMOOTH_MS = 400;
 // Chỉ tự cuộn theo câu trả lời khi người đọc đang cách đáy không quá chừng này.
 const SCROLL_STICK_THRESHOLD_PX = 64;
 const INTRODUCTION = [
+  "## Bạn muốn hỏi gì về học vụ?",
+  "",
   "Xin chào, mình là trợ lý học vụ của Trường Đại học Nha Trang. Mình trả lời dựa trên văn bản và trang thông tin chính thức của Trường, kèm nguồn để bạn đối chiếu.",
   "",
   "Bạn có thể hỏi về:",
@@ -73,13 +73,9 @@ const messageElement = (...classes) => {
 
 const botMessage = (...classes) => {
   const message = messageElement("bot-message", ...classes);
-  const avatar = document.createElement("span");
-  avatar.className = "avatar material-symbols-rounded";
-  avatar.setAttribute("aria-hidden", "true");
-  avatar.textContent = ICON.avatar;
   const text = document.createElement("div");
-  text.className = "message-text";
-  message.append(avatar, text);
+  text.className = "message-text markdown";
+  message.append(text);
   return message;
 };
 
@@ -365,9 +361,12 @@ stopButton.addEventListener("click", () => conversation.stop());
 
 applySavedTheme();
 const showThemeIcon = () => {
-  themeToggleButton.textContent = document.body.classList.contains("light-theme") ? ICON.dark : ICON.light;
+  // Biểu tượng là nền sẽ chuyển sang.
+  document.querySelector("#sun-icon").toggleAttribute("hidden", isLight());
+  document.querySelector("#moon-icon").toggleAttribute("hidden", !isLight());
 };
 showThemeIcon();
+onSystemThemeChange(showThemeIcon);
 themeToggleButton.addEventListener("click", () => {
   toggleTheme();
   showThemeIcon();

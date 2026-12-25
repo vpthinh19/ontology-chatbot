@@ -1,85 +1,46 @@
-/* Ô tài khoản dùng chung (account.js): một avatar, bấm vào mở hộp nhỏ. Dùng biến màu của trang chứa nó
-   nên theo cả giao diện sáng/tối. */
-.account { position: relative; display: flex; align-items: center; }
-.account [hidden] { display: none !important; }
-.account .account-icon {
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface-raised);
-  color: var(--muted);
-  padding: 0;
-  cursor: pointer;
-}
-.account .account-icon:hover { color: var(--text); }
-.account .account-icon:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.account .account-icon svg {
-  width: 1.15rem;
-  height: 1.15rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.account[data-role="admin"] .account-icon { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
-.account .account-button {
-  display: inline-flex;
-  align-items: center;
-  height: 2rem;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.9rem;
-  text-decoration: none;
-  cursor: pointer;
-}
-.account .account-button:hover { background: var(--surface-hover); }
-.account .account-button.primary { border-color: var(--brand-strong); background: var(--brand-strong); color: #fff; }
-.account .account-panel {
+/* Ô tài khoản dùng chung (account.js): một nút tròn, bấm vào mở hộp nhỏ. */
+.account { position: relative; }
+.account[data-role="admin"] .account-icon { background: var(--primary); color: var(--on-primary); }
+.account-panel {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 30;
   display: grid;
-  gap: 10px;
-  width: min(16rem, calc(100vw - 32px));
-  padding: 12px;
+  gap: 12px;
+  width: min(17rem, calc(100vw - 32px));
+  padding: 14px;
   border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-radius: 16px;
+  background: var(--float);
+  box-shadow: var(--shadow);
 }
-.account .account-name { margin: 0; color: var(--muted); font-size: 0.9rem; }
-.account .account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.account .account-actions:not(:has(> :not([hidden]))) { display: none; }
-.account .account-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-.account .account-form input {
+.account-name { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.account-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-actions:not(:has(> :not([hidden]))) { display: none; }
+.account-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.account-form input {
   width: auto;
   min-width: 0;
-  height: 2rem;
-  padding: 0 10px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--page);
+  border-radius: 18px;
+  background: transparent;
+}
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: transparent;
   color: var(--text);
-  font: inherit;
+  font-size: 0.9rem;
+  text-decoration: none;
 }
-.account .account-error { grid-column: 1 / -1; margin: 0; color: var(--danger); font-size: 0.85rem; }
-
-/* Trang hỏi đáp không có thanh trên: ô tài khoản nằm ở góc trên bên phải. */
-.account-corner {
-  position: fixed;
-  top: 12px;
-  right: 16px;
-  z-index: 20;
-  padding: 4px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--page) 85%, transparent);
-}
+.account-button:hover { background: var(--hover); }
+.account-button.primary { border-color: transparent; background: var(--primary); color: var(--on-primary); }
+.account-button.primary:hover { opacity: 0.8; }
+.account-error { grid-column: 1 / -1; margin: 0; color: var(--danger); font-size: 0.85rem; }

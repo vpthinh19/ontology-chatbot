@@ -1,5 +1,5 @@
-// Ô tài khoản ở góc phải, dùng chung cho trang hỏi đáp và trang quản trị. Chỉ hiện một avatar; bấm vào
-// mới mở hộp nhỏ: tên tài khoản (khách hoặc quản trị) và các nút. Đăng nhập là gửi KEY tới
+// Ô tài khoản ở góc phải, dùng chung cho trang hỏi đáp và trang quản trị. Chỉ hiện một nút tròn; bấm
+// vào mới mở hộp nhỏ: tên tài khoản (khách hoặc quản trị) và các nút. Đăng nhập là gửi KEY tới
 // /api/admin/login để nhận cookie phiên của máy chủ; trang không giữ KEY.
 
 const ICONS = {
@@ -26,7 +26,7 @@ class AccountMenu {
   constructor(root, { other, onChange = () => {}, openWhenGuest = false }) {
     root.classList.add("account");
     root.innerHTML = `
-      <button type="button" id="account-toggle" class="account-icon" aria-haspopup="dialog" aria-expanded="false"
+      <button type="button" id="account-toggle" class="icon-button account-icon" aria-haspopup="dialog" aria-expanded="false"
         aria-controls="account-panel"></button>
       <div id="account-panel" class="account-panel" role="dialog" aria-labelledby="account-name" hidden>
         <p id="account-name" class="account-name"></p>
