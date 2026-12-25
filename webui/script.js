@@ -12,7 +12,7 @@ const SMOOTH_MS = 400;
 // Chỉ tự cuộn theo câu trả lời khi người đọc đang cách đáy không quá chừng này.
 const SCROLL_STICK_THRESHOLD_PX = 64;
 const INTRODUCTION = [
-  "## Bạn muốn hỏi gì về học vụ?",
+  "## Bạn muốn biết thông tin gì?",
   "",
   "Xin chào, mình là trợ lý học vụ của Trường Đại học Nha Trang. Mình trả lời dựa trên văn bản và trang thông tin chính thức của Trường, kèm nguồn để bạn đối chiếu.",
   "",

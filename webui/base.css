@@ -1,21 +1,21 @@
 /* Bảng màu và phần dùng chung của hai trang. Xám trung tính, mỗi màu khai một lần cho nền sáng và nền tối;
-   mặc định theo máy, theme.js đặt data-theme khi người dùng tự chọn. */
+   nền tối ngả xanh rất nhẹ để không thành nâu trên màn hình tông ấm. Mặc định theo máy, theme.js đặt data-theme khi người dùng tự chọn. */
 :root {
   color-scheme: light dark;
-  --page: light-dark(#ffffff, #212121);
+  --page: light-dark(#ffffff, #1a1b1e);
   /* Cột bên của trang quản trị. */
-  --surface: light-dark(#f9f9f9, #181818);
+  --surface: light-dark(#f9f9f9, #131416);
   /* Bong bóng câu hỏi, khung mã, nhãn. */
-  --raised: light-dark(#f4f4f4, #303030);
+  --raised: light-dark(#f4f4f4, #292b2f);
   /* Khối nổi: ô nhập, hộp tài khoản, thông báo. */
-  --float: light-dark(#ffffff, #303030);
-  --hover: light-dark(#ececec, #424242);
-  --border: light-dark(#e3e3e3, #424242);
-  --text: light-dark(#0d0d0d, #ececec);
-  --muted: light-dark(#5d5d5d, #b4b4b4);
+  --float: light-dark(#ffffff, #292b2f);
+  --hover: light-dark(#ececec, #393c41);
+  --border: light-dark(#e3e3e3, #3a3d42);
+  --text: light-dark(#0d0d0d, #ececee);
+  --muted: light-dark(#5d5d5d, #b1b4ba);
   --link: light-dark(#1f5fbf, #7ab7ff);
   --danger: light-dark(#b3261e, #ff8f8a);
-  --danger-soft: light-dark(#fdecea, #4a2a29);
+  --danger-soft: light-dark(#fdecea, #45282c);
   /* Nút chính: đen trên nền sáng, trắng trên nền tối. */
   --primary: light-dark(#0d0d0d, #ffffff);
   --on-primary: light-dark(#ffffff, #0d0d0d);
