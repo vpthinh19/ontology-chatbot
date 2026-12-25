@@ -612,7 +612,7 @@ test("the page follows the system theme until the visitor picks one", async ({ p
   await page.goto("http://127.0.0.1:4173");
   const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const light = "rgb(255, 255, 255)";
-  const dark = "rgb(33, 33, 33)";
+  const dark = "rgb(26, 27, 30)";
   expect(await background()).toBe(dark);
   await page.emulateMedia({ colorScheme: "light" });
   expect(await background()).toBe(light);
