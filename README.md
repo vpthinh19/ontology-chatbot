@@ -694,6 +694,8 @@ Nhóm 3 gồm 15 câu văn bản có quy định và 18 câu văn bản không q
 
 - Mỗi câu hỏi 3 lượt, mỗi lượt là một hội thoại mới: 210 câu trả lời. Mô hình
   `lightning-ai/gemma-4-31B-it`; 5 mục mỗi lần tìm; tối đa 4 bước LLM mỗi lượt.
+- Nhà cung cấp đã ngừng mô hình này. Từ tháng 12/2026 dịch vụ dùng `gemini-3.5-flash-lite`, chưa được
+  đo lại bằng bộ kiểm này.
 - Mỗi câu trả lời được đối chiếu với đáp án chuẩn và với dữ liệu công cụ của chính lượt đó, rồi xếp một
   mức. Việc chấm do một mô hình ngôn ngữ khác mô hình của chatbot thực hiện; 25 câu trả lời được chấm lại
   độc lập theo cùng thang mức, không xem kết quả chấm tự động.
@@ -875,7 +877,7 @@ Kết quả **không** chứng minh hệ thống:
 Cần [Rust](https://rustup.rs/) và Node.js cho giao diện.
 
 ```bash
-export ONTCHATBOT_LLM_API_KEY=…        # khoá của máy chủ LLM
+export ONTCHATBOT_LLM_API_KEY=…        # khoá Google AI Studio
 export ONTCHATBOT_BACKEND_TOKEN=…      # khoá mà giao diện dùng để gọi API
 export ONTCHATBOT_ADMIN_TOKEN=…        # đặt thì mới mở trang quản trị
 

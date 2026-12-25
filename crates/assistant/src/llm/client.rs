@@ -21,27 +21,8 @@ const READ_TIMEOUT: Duration = Duration::from_secs(12);
 /// Độ dài phần thân lỗi giữ lại cho nhật ký.
 const ERROR_BODY_CHARS: usize = 200;
 
-const GEMINI_INSTRUCTIONS: &str = include_str!("../../prompts/gemini.md");
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Provider {
-    Lightning,
-    Gemini,
-}
-
-impl Provider {
-    /// Lời dặn riêng, nối vào cuối lời nhắc hệ thống.
-    fn instructions(self) -> Option<&'static str> {
-        match self {
-            Self::Lightning => None,
-            Self::Gemini => Some(GEMINI_INSTRUCTIONS),
-        }
-    }
-}
-
 #[derive(Clone, Debug)]
 pub struct Endpoint {
-    pub provider: Provider,
     pub base_url: String,
     pub api_key: String,
     pub model: String,
@@ -78,13 +59,6 @@ impl ChatClient {
     }
 
     fn body(&self, messages: &[Message], tools: &Value) -> Value {
-        let mut messages = messages.to_vec();
-        if let (Some(extra), Some(Message::System { content })) =
-            (self.endpoint.provider.instructions(), messages.first_mut())
-        {
-            content.push_str("\n\n");
-            content.push_str(extra);
-        }
         json!({
             "model": self.endpoint.model,
             "messages": messages,

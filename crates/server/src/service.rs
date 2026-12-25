@@ -4,7 +4,7 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use assistant::llm::{ChatClient, Endpoint, Fallback, Provider};
+use assistant::llm::{ChatClient, Endpoint, Fallback};
 use assistant::{Agent, Lookup};
 use axum::http::HeaderMap;
 use reqwest::Client;
@@ -21,7 +21,6 @@ use crate::storage::{
     AuditLog, ChatArchive, GcsLocation, GcsStore, LocalStore, ObjectStore, OntologyRepository, Revocations,
 };
 
-const GEMINI_BASE_URL: &str = "https://generativelanguage.googleapis.com/v1beta/openai/";
 /// Hạn của mỗi lần gọi API Google Cloud.
 const CLOUD_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -134,26 +133,16 @@ impl Stores {
     }
 }
 
-/// Mô hình chính, các mô hình dự phòng cùng nhà cung cấp, rồi Gemini.
+/// Mô hình chính rồi các mô hình dự phòng, cùng một điểm cuối.
 pub fn language_model(config: &LlmConfig) -> Result<Fallback, StartError> {
     let key = config.api_key.get().ok_or("chưa đặt ONTCHATBOT_LLM_API_KEY")?;
     let spares = config.fallback_models.iter().map(|model| model.trim());
     let models = std::iter::once(config.model.trim()).chain(spares.filter(|m| !m.is_empty() && *m != config.model));
-    let mut endpoints: Vec<_> = models
-        .map(|model| Endpoint {
-            provider: Provider::Lightning,
-            base_url: config.base_url.clone(),
-            api_key: key.to_owned(),
-            model: model.to_owned(),
+    let clients: Result<Vec<_>, _> = models
+        .map(|model| {
+            let (base_url, api_key) = (config.base_url.clone(), key.to_owned());
+            ChatClient::new(Endpoint { base_url, api_key, model: model.to_owned() }, net::client_builder())
         })
         .collect();
-    endpoints.extend(config.gemini_api_key.get().map(|key| Endpoint {
-        provider: Provider::Gemini,
-        base_url: GEMINI_BASE_URL.to_owned(),
-        api_key: key.to_owned(),
-        model: config.gemini_model.clone(),
-    }));
-    let clients: Result<Vec<_>, _> =
-        endpoints.into_iter().map(|endpoint| ChatClient::new(endpoint, net::client_builder())).collect();
     Ok(Fallback::new(clients?))
 }

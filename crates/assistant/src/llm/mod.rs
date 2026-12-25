@@ -8,7 +8,7 @@ use futures::stream::BoxStream;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub use client::{ChatClient, Endpoint, Provider};
+pub use client::{ChatClient, Endpoint};
 pub use fallback::Fallback;
 
 /// Nguồn sinh chữ: một điểm cuối, hoặc một chuỗi dự phòng.
