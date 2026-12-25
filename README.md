@@ -11,7 +11,6 @@ Nguyên mẫu nghiên cứu về hỏi đáp học vụ tiếng Việt tại Tr�
 Liên kết:
 
 - [Dùng thử hệ thống](https://ontchatbot.vercel.app/)
-- [Ảnh dịch vụ trên Docker Hub](https://hub.docker.com/r/vpt19/ontchatbot)
 
 ![Tổng quan hệ thống](docs/images/tong-quan.png)
 
@@ -867,9 +866,8 @@ Kết quả **không** chứng minh hệ thống:
 | [`crates/assistant/`](crates/assistant/) | vòng agent, lời hướng dẫn, công cụ tra cứu, gọi LLM |
 | [`crates/server/`](crates/server/) | dịch vụ HTTP: `http/`, `guard/` (giới hạn), `storage/` (kho), `events/` (Pub/Sub) |
 | [`deploy/`](deploy/) | dựng hạ tầng, triển khai, dọn secret trên Google Cloud |
-| [`src/ontchatbot/`](src/ontchatbot/) | bản Python 4.x, giữ tới khi bản Rust chạy ổn định; script chấm ở mục 8 còn dùng |
 | [`webui/`](webui/) | giao diện chat, trang quản trị, proxy |
-| [`resources/end-to-end/`](resources/end-to-end/) | hai bộ kiểm ở mục 8: câu hỏi, script chạy, script chấm, kết quả từng câu |
+| [`resources/end-to-end/`](resources/end-to-end/) | hai bộ kiểm ở mục 8: câu hỏi, đáp án, kết quả từng câu, script tổng hợp điểm |
 | [`docs/diagrams/`](docs/diagrams/) | mã nguồn SVG của các sơ đồ |
 
 ### 12.2 Chạy thử trên máy
@@ -897,12 +895,9 @@ cargo run --release -- serve --help                                 # mọi tu�
 cargo test --workspace                                              # bộ test, gồm bộ kiểm tìm kiếm
 ```
 
-Bộ kiểm toàn hệ thống (mục 8.2) đo trên bản Python 4.x, chạy lại bằng `uv sync --extra inference --dev`:
-
-```bash
-uv run python resources/end-to-end/heldout/run.py --luot 1         # hỏi một lượt (gọi LLM)
-uv run python resources/end-to-end/heldout/score.py                # tổng hợp điểm đã chấm
-```
+Bộ kiểm toàn hệ thống (mục 8.2) đo trên bản Python 4.1.4. Script chạy lại nằm ở tag
+[`v4.1.4`](https://github.com/vpthinh19/ontology-chatbot/tree/v4.1.4); nhánh hiện tại giữ câu hỏi, đáp án,
+kết quả từng câu và script tổng hợp điểm: `python resources/end-to-end/heldout/score.py`.
 
 ### 12.3 Triển khai
 
@@ -925,4 +920,4 @@ uv run python resources/end-to-end/heldout/score.py                # tổng hợ
 - W3C (2009). *SKOS Simple Knowledge Organization System Reference.*
   https://www.w3.org/TR/skos-reference/ - `skos:altLabel` cho tên gọi khác.
 - Lù, X. H. (2024). *BM25S: Orders of magnitude faster lexical search via eager sparse scoring.*
-  https://github.com/xhluca/bm25s - thư viện cài đặt BM25 mà dịch vụ dùng.
+  https://github.com/xhluca/bm25s - thư viện BM25 của bản 4.x; bản hiện tại tự cài đặt cùng công thức.

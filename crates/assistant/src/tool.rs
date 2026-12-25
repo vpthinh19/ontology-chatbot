@@ -133,7 +133,7 @@ fn source(group: &SourceGroup) -> Value {
 mod tests {
     use super::*;
 
-    const MINI: &[u8] = include_bytes!("../../../tests/fixtures/mini-ontology.trig");
+    const MINI: &[u8] = include_bytes!("../../search/tests/fixtures/mini-ontology.trig");
 
     fn lookup(keywords: &[&str]) -> Value {
         let engine = SearchEngine::new(ontology::trig::parse(MINI).unwrap(), 5);

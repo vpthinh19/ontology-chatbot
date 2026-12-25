@@ -63,22 +63,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm test
 
-  # Bản Python 4.x còn nằm trong kho cho tới khi bản Rust chạy ổn định.
-  python:
-    name: Backend (Python 4.x)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v7
-        with:
-          enable-cache: true
-          cache-dependency-glob: uv.lock
-      - run: uv sync --frozen --extra inference --dev
-      - run: uv run pytest -q
-
   deploy:
     name: Deploy to Cloud Run
-    needs: [backend, binary, frontend, python]
+    needs: [backend, binary, frontend]
     # Chưa đặt biến GCP_PROJECT_ID thì không triển khai.
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.GCP_PROJECT_ID != ''
     runs-on: ubuntu-latest

@@ -1,12 +1,7 @@
-# Weekly auto-PRs to keep deps + CI tooling fresh.
-#
-# - pip            tracks pyproject.toml; Dependabot reads uv.lock as of late 2024
-# - github-actions tracks the `uses:` pins in .github/workflows/*.yml
-# - docker         tracks the FROM lines in the Dockerfile
-
+# PR hằng tuần cập nhật thư viện Rust và các action trong .github/workflows.
 version: 2
 updates:
-  - package-ecosystem: pip
+  - package-ecosystem: cargo
     directory: /
     schedule:
       interval: weekly
@@ -22,13 +17,4 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: ci
-      include: scope
-
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
-    commit-message:
-      prefix: docker
       include: scope
