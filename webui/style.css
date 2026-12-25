@@ -2,7 +2,7 @@
 :root {
   --column: 48rem;
   --side-space: 32px;
-  --composer-height: 6.5rem;
+  --composer-height: 6rem;
 }
 
 body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
@@ -57,10 +57,10 @@ body { display: flex; flex-direction: column; min-height: 100vh; min-height: 100
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 56px;
-  padding: 0 10px 0 20px;
+  height: 48px;
+  padding: 0 5px 0 18px;
   border: 1px solid var(--border);
-  border-radius: 28px;
+  border-radius: 24px;
   background: var(--float);
   box-shadow: var(--shadow);
 }
