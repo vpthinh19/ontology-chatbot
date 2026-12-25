@@ -5,7 +5,7 @@
 use ontology::{Iri, trig};
 use search::{Profile, SearchEngine, SearchResponse};
 
-const MINI: &[u8] = include_bytes!("../../../tests/fixtures/mini-ontology.trig");
+const MINI: &[u8] = include_bytes!("fixtures/mini-ontology.trig");
 const REAL: &[u8] = include_bytes!("../../../resources/ontology/ontology.trig");
 
 const CLAUSE: &str =
